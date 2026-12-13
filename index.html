@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TupikeSmart – Kenya Budget Meal Planner</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar">
+    <div class="container nav-content">
+      <div class="logo">
+        <span class="logo-icon">🍲</span>
+        <span class="logo-text">TupikeSmart</span>
+      </div>
+      <ul class="nav-links">
+        <li><a href="#" class="active" data-page="planner">Planner</a></li>
+        <li><a href="#" data-page="shopping">Shopping List</a></li>
+        <li><a href="#" data-page="recipes">Recipe Search</a></li>
+        <li><a href="#" data-page="vendors">Local Vendors</a></li>
+        <li><a href="#" data-page="register">Vendor Register</a></li>
+        <li><a href="#" data-page="account" id="accountNav">Login</a></li>
+      </ul>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <main class="container">
+    <!-- ==================== PLANNER PAGE ==================== -->
+    <section id="planner-page" class="page active">
+      <header class="page-header">
+        <h1>Weekly Meal Planner</h1>
+        <p class="subtitle">Plan affordable Kenyan meals for your household and budget</p>
+      </header>
+
+      <!-- Setup Card -->
+      <div class="card setup-card">
+        <h2>Your Preferences</h2>
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="budget">Budget for this plan (KES)</label>
+            <input type="number" id="budget" value="3500" min="500" step="100">
+          </div>
+          <div class="form-group">
+            <label for="durationDays">Plan duration</label>
+            <select id="durationDays">
+              <option value="3">3 days</option>
+              <option value="7" selected>7 days</option>
+              <option value="14">14 days</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="mealsPerDay">Meals per day</label>
+            <select id="mealsPerDay">
+              <option value="2">2 meals (breakfast and dinner)</option>
+              <option value="3" selected>3 meals</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="adults">Adults</label>
+            <input type="number" id="adults" value="2" min="0" max="12" step="1">
+          </div>
+          <div class="form-group">
+            <label for="children">Children</label>
+            <input type="number" id="children" value="1" min="0" max="12" step="1">
+          </div>
+          <div class="form-group full-width">
+            <small>For planning portions, each child is estimated as half an adult serving. Adjust the household numbers if your children need different portions.</small>
+          </div>
+          <div class="form-group">
+            <label for="market">Preferred Market</label>
+            <select id="market">
+              <option value="mixed">Mixed (Market + Supermarket)</option>
+              <option value="local">Local Open Market</option>
+              <option value="supermarket">Supermarket</option>
+            </select>
+          </div>
+          <div class="form-group full-width">
+            <label>Kitchen appliances you can use</label>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="appliances" value="stovetop"> Gas / electric cooker</label>
+              <label><input type="checkbox" name="appliances" value="jiko"> Charcoal jiko</label>
+              <label><input type="checkbox" name="appliances" value="pressure_cooker"> Pressure cooker</label>
+              <label><input type="checkbox" name="appliances" value="rice_cooker"> Rice cooker</label>
+              <label><input type="checkbox" name="appliances" value="microwave"> Microwave</label>
+              <label><input type="checkbox" name="appliances" value="oven"> Oven</label>
+              <label><input type="checkbox" name="appliances" value="air_fryer"> Air fryer</label>
+              <label><input type="checkbox" name="appliances" value="blender"> Blender</label>
+              <label><input type="checkbox" name="appliances" value="kettle"> Electric kettle</label>
+            </div>
+            <small>Recipes are matched to appliances they can be prepared with. The current recipe collection mainly uses a cooker or jiko.</small>
+          </div>
+          <div class="form-group full-width">
+            <label>Ingredients you already have</label>
+            <div id="pantryIngredients" class="checkbox-grid pantry-grid"></div>
+            <small>Checked ingredients are assumed to be available in sufficient quantity and will be excluded from your shopping estimate.</small>
+          </div>
+          <fieldset class="form-group full-width limitations-group">
+            <legend>Medical or dietary limitations</legend>
+            <small>Select any relevant conditions, then list specific foods or ingredients to avoid. Conditions alone are not used to diagnose or prescribe a diet.</small>
+            <div class="checkbox-grid">
+              <label><input type="checkbox" name="limitations" value="diabetes"> Diabetes / low sugar</label>
+              <label><input type="checkbox" name="limitations" value="hypertension"> Hypertension / low salt</label>
+              <label><input type="checkbox" name="limitations" value="celiac"> Gluten intolerance / coeliac</label>
+              <label><input type="checkbox" name="limitations" value="kidney"> Kidney-friendly diet</label>
+              <label><input type="checkbox" name="limitations" value="pregnancy"> Pregnancy considerations</label>
+            </div>
+            <label for="medicalNotes">Ingredients or foods to avoid</label>
+            <textarea id="medicalNotes" rows="2" placeholder="List specific ingredients, separated by commas (e.g. milk, eggs, wheat)"></textarea>
+            <small>Conditions alone do not identify safe foods. List specific ingredients to avoid and confirm dietary choices with a qualified clinician.</small>
+          </fieldset>
+        </div>
+        <button id="generateBtn" class="btn btn-primary">Generate Weekly Plan</button>
+        <button id="savePlanBtn" class="btn btn-secondary hidden">Save this plan</button>
+      </div>
+
+      <!-- Meal Plan Grid -->
+      <div id="mealPlanContainer" class="meal-plan hidden">
+        <div class="plan-header">
+          <h2>Your <span id="planDurationLabel">7-Day</span> Plan</h2>
+          <div class="budget-status" id="budgetStatus"></div>
+        </div>
+        <div class="days-grid" id="daysGrid">
+          <!-- Days will be injected by JS -->
+        </div>
+        <div class="plan-actions">
+          <button id="viewShoppingBtn" class="btn btn-primary">View Shopping List</button>
+          <button id="regenerateBtn" class="btn btn-secondary">Regenerate Plan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== SHOPPING LIST PAGE ==================== -->
+    <section id="shopping-page" class="page">
+      <header class="page-header">
+        <h1>Shopping List</h1>
+        <p class="subtitle">Everything you need for the week</p>
+      </header>
+
+      <div id="shoppingContent" class="card">
+        <p class="empty-state">Generate a meal plan first to see your shopping list.</p>
+      </div>
+      <button id="saveShoppingBtn" class="btn btn-primary hidden">Save shopping list</button>
+
+      <div id="orderSection" class="card order-card hidden">
+        <h2>Ready to Order?</h2>
+        <p>Get these ingredients from local farm vendors near you.</p>
+        <button id="goToVendorsBtn" class="btn btn-primary">Order from Local Vendors</button>
+      </div>
+    </section>
+
+    <!-- ==================== RECIPE SEARCH ==================== -->
+    <section id="recipes-page" class="page">
+      <header class="page-header">
+        <h1>Find Recipes</h1>
+        <p class="subtitle">Search Kenyan recipes, your saved recipes, and more recipes on the web</p>
+      </header>
+
+      <form id="recipeSearchForm" class="recipe-search-form">
+        <label class="sr-only" for="recipeSearchInput">Search recipes</label>
+        <input type="search" id="recipeSearchInput" minlength="2" placeholder="Search by recipe, ingredient, or meal..." required>
+        <button type="submit" class="btn btn-primary">Search</button>
+      </form>
+
+      <div class="recipe-search-results">
+        <section class="card recipe-results">
+          <h2>Kenyan recipe collection</h2>
+          <div id="catalogRecipeResults">
+            <p class="empty-state">Search for a dish or ingredient to explore recipes.</p>
+          </div>
+        </section>
+
+        <section class="card recipe-results">
+          <h2>Database recipe catalog</h2>
+          <div id="databaseCatalogResults">
+            <p class="empty-state">Search the curated recipe database.</p>
+          </div>
+        </section>
+
+        <section class="card recipe-results">
+          <h2>Your saved recipes</h2>
+          <div id="databaseRecipeResults">
+            <p class="empty-state">Search saved recipes in your account database. Login is required.</p>
+          </div>
+        </section>
+
+        <section class="card web-recipe-search">
+          <h2>Search the web</h2>
+          <p>Open web search results for more Kenyan recipe ideas. External recipe sites may have their own instructions and terms.</p>
+          <a id="webRecipeSearchLink" class="btn btn-secondary hidden" href="#" target="_blank" rel="noopener noreferrer">Search the web</a>
+        </section>
+      </div>
+    </section>
+
+    <!-- ==================== ACCOUNT ==================== -->
+    <section id="account-page" class="page">
+      <header class="page-header">
+        <h1 id="accountTitle">Account</h1>
+        <p class="subtitle">Sign in to save your preferences, meal plans, and shopping lists</p>
+      </header>
+
+      <div class="account-grid">
+        <div id="authCard" class="card">
+          <div class="auth-tabs">
+            <button id="loginTab" class="auth-tab active" type="button">Login</button>
+            <button id="registerTab" class="auth-tab" type="button">Create account</button>
+          </div>
+
+          <form id="loginForm" class="auth-form">
+            <div class="form-group">
+              <label for="loginEmail">Email</label>
+              <input type="email" id="loginEmail" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="loginPassword">Password</label>
+              <input type="password" id="loginPassword" autocomplete="current-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Login</button>
+          </form>
+
+          <form id="registerForm" class="auth-form hidden">
+            <div class="form-group">
+              <label for="registerName">Full name</label>
+              <input type="text" id="registerName" autocomplete="name" required>
+            </div>
+            <div class="form-group">
+              <label for="registerEmail">Email</label>
+              <input type="email" id="registerEmail" autocomplete="email" required>
+            </div>
+            <div class="form-group">
+              <label for="registerPassword">Password (at least 8 characters)</label>
+              <input type="password" id="registerPassword" minlength="8" autocomplete="new-password" required>
+            </div>
+            <button type="submit" class="btn btn-primary">Create account</button>
+          </form>
+          <p id="authMessage" class="auth-message" aria-live="polite"></p>
+        </div>
+
+        <div id="savedCard" class="card hidden">
+          <div class="saved-header">
+            <div>
+              <h2>Welcome, <span id="accountName"></span></h2>
+              <p id="accountEmail" class="subtitle"></p>
+              <p id="accountMessage" class="auth-message" aria-live="polite"></p>
+            </div>
+            <button id="logoutBtn" class="btn btn-secondary btn-sm" type="button">Logout</button>
+          </div>
+          <div class="saved-section">
+            <h3>Pantry inventory</h3>
+            <p class="vendor-meta">Track quantities and expiry dates. This record is separate from the planner's ingredient checkboxes.</p>
+            <form id="inventoryForm" class="form-grid">
+              <div class="form-group">
+                <label for="inventoryIngredient">Ingredient</label>
+                <select id="inventoryIngredient" required>
+                  <option value="">Choose an ingredient</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label for="inventoryQuantity">Quantity</label>
+                <input id="inventoryQuantity" type="number" min="0.1" max="100000" step="0.1" required>
+              </div>
+              <div class="form-group">
+                <label for="inventoryUnit">Unit</label>
+                <input id="inventoryUnit" type="text" readonly>
+              </div>
+              <div class="form-group">
+                <label for="inventoryExpiry">Expiry date (optional)</label>
+                <input id="inventoryExpiry" type="date">
+              </div>
+              <div class="form-group full-width">
+                <label for="inventoryNote">Note (optional)</label>
+                <input id="inventoryNote" type="text" maxlength="255">
+              </div>
+              <div class="form-group full-width">
+                <button class="btn btn-primary" type="submit">Add pantry item</button>
+              </div>
+            </form>
+            <div id="inventoryItems"></div>
+          </div>
+          <div class="saved-section">
+            <h3>Saved recipes</h3>
+            <div id="savedRecipes"></div>
+          </div>
+          <div class="saved-section">
+            <h3>Saved meal plans</h3>
+            <div id="savedPlans"></div>
+          </div>
+          <div class="saved-section">
+            <h3>Saved shopping lists</h3>
+            <div id="savedShoppingLists"></div>
+          </div>
+          <div class="saved-section">
+            <h3>Vendor order requests</h3>
+            <div id="savedOrders"></div>
+          </div>
+          <section id="adminTools" class="saved-section hidden">
+            <h3>Administrator dashboard</h3>
+            <button id="refreshAdminBtn" class="btn btn-secondary btn-sm" type="button">Refresh dashboard</button>
+            <div id="adminSummary"></div>
+            <h4>Vendor applications</h4>
+            <div id="adminVendorList"></div>
+            <p id="adminMessage" class="auth-message" aria-live="polite"></p>
+          </section>
+          <section id="vendorTools" class="saved-section hidden">
+            <h3>Vendor order dashboard</h3>
+            <button id="refreshVendorOrdersBtn" class="btn btn-secondary btn-sm" type="button">Refresh orders</button>
+            <div id="vendorOrders"></div>
+            <p id="vendorMessage" class="auth-message" aria-live="polite"></p>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="vendors-page" class="page">
+      <header class="page-header">
+        <h1>Local Farm Vendors</h1>
+        <p class="subtitle">Fresh produce from Kenyan farmers</p>
+      </header>
+
+      <div class="vendors-controls">
+        <input type="text" id="vendorSearch" placeholder="Search by location or product...">
+      </div>
+
+      <div id="vendorsGrid" class="vendors-grid">
+        <!-- Vendors injected by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VENDOR REGISTRATION ==================== -->
+    <section id="register-page" class="page">
+      <header class="page-header">
+        <h1>Register as a Vendor</h1>
+        <p class="subtitle">Apply to join TupikeSmart. Sign in first; new vendor profiles require administrator approval.</p>
+      </header>
+
+      <div class="card">
+        <form id="vendorForm">
+          <div class="form-grid">
+            <div class="form-group">
+              <label for="vendorName">Business / Farm Name *</label>
+              <input type="text" id="vendorName" required>
+            </div>
+            <div class="form-group">
+              <label for="ownerName">Owner Name *</label>
+              <input type="text" id="ownerName" required>
+            </div>
+            <div class="form-group">
+              <label for="phone">Phone Number *</label>
+              <input type="tel" id="phone" placeholder="07XX XXX XXX" required>
+            </div>
+            <div class="form-group">
+              <label for="county">County *</label>
+              <select id="county" required>
+                <option value="">Select County</option>
+                <option value="Nairobi">Nairobi</option>
+                <option value="Kiambu">Kiambu</option>
+                <option value="Nakuru">Nakuru</option>
+                <option value="Machakos">Machakos</option>
+                <option value="Kajiado">Kajiado</option>
+                <option value="Murang'a">Murang'a</option>
+                <option value="Nyeri">Nyeri</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+            <div class="form-group full-width">
+              <label for="location">Exact Location / Market *</label>
+              <input type="text" id="location" placeholder="e.g. Githurai Market, Ruiru" required>
+            </div>
+            <div class="form-group full-width">
+              <label for="products">Products You Sell *</label>
+              <textarea id="products" rows="3" placeholder="e.g. Sukuma wiki, tomatoes, onions, eggs, chicken..." required></textarea>
+            </div>
+            <div class="form-group">
+              <label for="delivery">Do you offer delivery?</label>
+              <select id="delivery">
+                <option value="yes">Yes</option>
+                <option value="no">No</option>
+                <option value="limited">Limited areas</option>
+              </select>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary">Register Vendor</button>
+        </form>
+        <div id="registerSuccess" class="success-message hidden">
+          Vendor application submitted for review.
+        </div>
+        <p id="vendorRegisterMessage" class="auth-message" aria-live="polite"></p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <p>TupikeSmart – Kenyan meal planning with HTML, CSS, JavaScript, PHP, and MySQL</p>
+    </div>
+  </footer>
+
+  <script src="js/data.js"></script>
+  <script src="js/planner.js"></script>
+  <script src="js/shopping.js"></script>
+  <script src="js/vendors.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/recipes.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
